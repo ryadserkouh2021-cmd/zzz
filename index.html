@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ryad Serkouh — Cybersecurity Consultant</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: JetBrains Mono + Syne -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <style>
+    /* =============================================
+       CSS CUSTOM PROPERTIES & DESIGN TOKENS
+    ============================================= */
+    :root {
+      --bg-base:      #080c10;
+      --bg-surface:   #0d1117;
+      --bg-elevated:  #131920;
+      --border:       rgba(0, 200, 255, 0.10);
+      --border-hover: rgba(0, 200, 255, 0.30);
+      --accent:       #00c8ff;
+      --accent-dim:   rgba(0, 200, 255, 0.15);
+      --accent-glow:  rgba(0, 200, 255, 0.06);
+      --green:        #00ff9d;
+      --green-dim:    rgba(0, 255, 157, 0.12);
+      --text-primary: #e8edf2;
+      --text-muted:   #6b7d8f;
+      --text-faint:   #3a4a58;
+      --font-mono:    'JetBrains Mono', monospace;
+      --font-display: 'Syne', sans-serif;
+    }
+
+    /* =============================================
+       RESET & BASE
+    ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* =============================================
+       SCAN-LINE TEXTURE OVERLAY
+    ============================================= */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.08) 2px,
+        rgba(0,0,0,0.08) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* =============================================
+       NOISE TEXTURE
+    ============================================= */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9998;
+      opacity: 0.5;
+    }
+
+    /* =============================================
+       TYPOGRAPHY HELPERS
+    ============================================= */
+    .font-display { font-family: var(--font-display); }
+    .font-mono    { font-family: var(--font-mono); }
+
+    /* =============================================
+       GLITCH TEXT EFFECT
+    ============================================= */
+    .glitch {
+      position: relative;
+      display: inline-block;
+    }
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .glitch::before {
+      color: var(--accent);
+      animation: glitch-1 3.5s infinite;
+      clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+    }
+    .glitch::after {
+      color: var(--green);
+      animation: glitch-2 3.5s infinite;
+      clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+    }
+    @keyframes glitch-1 {
+      0%,90%,100% { transform: translate(0); opacity: 0; }
+      91%          { transform: translate(-3px, 1px); opacity: 0.7; }
+      93%          { transform: translate(3px, -1px); opacity: 0.7; }
+      95%          { transform: translate(-2px, 0); opacity: 0.7; }
+    }
+    @keyframes glitch-2 {
+      0%,92%,100% { transform: translate(0); opacity: 0; }
+      93%          { transform: translate(3px, 1px); opacity: 0.6; }
+      95%          { transform: translate(-3px, -1px); opacity: 0.6; }
+      97%          { transform: translate(2px, 0); opacity: 0.6; }
+    }
+
+    /* =============================================
+       TYPING CURSOR
+    ============================================= */
+    .cursor-blink::after {
+      content: '█';
+      color: var(--accent);
+      animation: blink 1s step-end infinite;
+      margin-left: 2px;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* =============================================
+       SECTION TITLE LABEL
+    ============================================= */
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .section-label::before {
+      content: '//';
+      opacity: 0.5;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      max-width: 60px;
+    }
+
+    /* =============================================
+       CARD BASE
+    ============================================= */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    }
+    .card:hover {
+      border-color: var(--border-hover);
+      box-shadow: 0 0 24px var(--accent-glow), 0 4px 20px rgba(0,0,0,0.4);
+      transform: translateY(-2px);
+    }
+
+    /* =============================================
+       ACCENT LINE / SEPARATOR
+    ============================================= */
+    .accent-line {
+      width: 40px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      margin: 12px 0;
+    }
+
+    /* =============================================
+       SKILL TAG
+    ============================================= */
+    .skill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(0,200,255,0.18);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 3px;
+      transition: background 0.2s, border-color 0.2s;
+      white-space: nowrap;
+    }
+    .skill-tag:hover {
+      background: rgba(0,200,255,0.22);
+      border-color: rgba(0,200,255,0.4);
+    }
+    .skill-tag.green {
+      background: var(--green-dim);
+      border-color: rgba(0,255,157,0.18);
+      color: var(--green);
+    }
+    .skill-tag.green:hover {
+      background: rgba(0,255,157,0.2);
+      border-color: rgba(0,255,157,0.4);
+    }
+
+    /* =============================================
+       PROGRESS BAR
+    ============================================= */
+    .progress-bar {
+      height: 3px;
+      background: var(--text-faint);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      border-radius: 2px;
+      transform-origin: left;
+      transform: scaleX(0);
+      transition: transform 1s ease 0.3s;
+    }
+    .progress-fill.animate { transform: scaleX(1); }
+
+    /* =============================================
+       TIMELINE
+    ============================================= */
+    .timeline-line {
+      position: absolute;
+      left: 11px;
+      top: 24px;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(180deg, var(--accent) 0%, transparent 100%);
+      opacity: 0.25;
+    }
+    .timeline-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent);
+      flex-shrink: 0;
+      margin-top: 6px;
+    }
+
+    /* =============================================
+       NAVBAR
+    ============================================= */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      transition: background 0.4s ease, backdrop-filter 0.4s ease;
+    }
+    #navbar.scrolled {
+      background: rgba(8,12,16,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* NAV LINK */
+    .nav-link {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      transition: color 0.2s;
+      position: relative;
+      padding-bottom: 2px;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: var(--accent);
+    }
+    .nav-link:hover::after, .nav-link.active::after {
+      width: 100%;
+    }
+
+    /* =============================================
+       BUTTON STYLES
+    ============================================= */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: var(--bg-base);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 10px 22px;
+      border-radius: 3px;
+      transition: box-shadow 0.25s, transform 0.2s;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 20px rgba(0,200,255,0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      padding: 9px 20px;
+      border-radius: 3px;
+      border: 1px solid rgba(0,200,255,0.35);
+      transition: background 0.25s, border-color 0.25s, transform 0.2s;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-outline:hover {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* =============================================
+       SCROLLBAR STYLING
+    ============================================= */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: var(--text-faint); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* =============================================
+       HERO PARTICLE CANVAS
+    ============================================= */
+    #particle-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    /* =============================================
+       FLOATING BADGE
+    ============================================= */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green-dim);
+      border: 1px solid rgba(0,255,157,0.2);
+      color: var(--green);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 5px 12px;
+      border-radius: 20px;
+    }
+    .status-dot {
+      width: 6px; height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse-dot 2s ease infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { box-shadow: 0 0 0 0 rgba(0,255,157,0.6); }
+      50%      { box-shadow: 0 0 0 5px rgba(0,255,157,0); }
+    }
+
+    /* =============================================
+       CERT BADGE
+    ============================================= */
+    .cert-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .cert-item:hover {
+      border-color: rgba(0,200,255,0.25);
+      background: var(--bg-elevated);
+    }
+    .cert-icon {
+      width: 32px; height: 32px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(0,200,255,0.2);
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    /* =============================================
+       TECH STACK GRID ICON
+    ============================================= */
+    .tech-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 18px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: default;
+      transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+      text-align: center;
+    }
+    .tech-icon:hover {
+      border-color: var(--border-hover);
+      box-shadow: 0 0 16px var(--accent-glow);
+      transform: translateY(-3px);
+    }
+    .tech-icon span {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      letter-spacing: 0.04em;
+    }
+
+    /* =============================================
+       CONTACT FORM INPUTS
+    ============================================= */
+    .form-input {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 4px;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0,200,255,0.1);
+    }
+    .form-input::placeholder { color: var(--text-faint); }
+
+    /* =============================================
+       SECTION FADE-IN ANIMATION
+    ============================================= */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =============================================
+       GRID OVERLAY BACKGROUND DECORATION
+    ============================================= */
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(0,200,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,200,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* =============================================
+       CORNER BRACKETS DECORATION
+    ============================================= */
+    .bracket-box {
+      position: relative;
+    }
+    .bracket-box::before,
+    .bracket-box::after {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: var(--accent);
+      border-style: solid;
+      opacity: 0.4;
+    }
+    .bracket-box::before {
+      top: -4px; left: -4px;
+      border-width: 2px 0 0 2px;
+    }
+    .bracket-box::after {
+      bottom: -4px; right: -4px;
+      border-width: 0 2px 2px 0;
+    }
+
+    /* =============================================
+       MOBILE NAV MENU
+    ============================================= */
+    #mobile-menu {
+      display: none;
+    }
+    #mobile-menu.open {
+      display: flex;
+    }
+
+    /* =============================================
+       RESPONSIVE HELPERS
+    ============================================= */
+    @media (max-width: 768px) {
+      .hero-title { font-size: 2.4rem !important; }
+    }
+
+    /* =============================================
+       FOOTER GLOW LINE
+    ============================================= */
+    .footer-glow {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.3;
+    }
+
+    /* =============================================
+       SECTION DIVIDER
+    ============================================= */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+    }
+
+    /* =============================================
+       HEXAGON BACKGROUND DECO
+    ============================================= */
+    .hex-deco {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border: 1px solid rgba(0,200,255,0.06);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+  </style>
+
+  <script>
+    // =============================================
+    // TAILWIND CONFIG EXTENSION
+    // =============================================
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'cyber-bg':      '#080c10',
+            'cyber-surface': '#0d1117',
+            'cyber-elevated':'#131920',
+            'cyber-accent':  '#00c8ff',
+            'cyber-green':   '#00ff9d',
+            'cyber-muted':   '#6b7d8f',
+            'cyber-faint':   '#3a4a58',
+          },
+          fontFamily: {
+            mono:    ['JetBrains Mono', 'monospace'],
+            display: ['Syne', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-cyber-bg text-cyber-text">
+
+  <!-- =============================================
+       NAVBAR
+  ============================================= -->
+  <nav id="navbar" class="py-4 px-6 md:px-10">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="#home" class="flex items-center gap-2 text-cyber-accent font-mono text-sm font-bold tracking-widest">
+        <span class="text-cyber-faint">&gt;_</span>
+        <span>R.SERKOUH</span>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <ul class="hidden md:flex items-center gap-8">
+        <li><a href="#home"           class="nav-link">Home</a></li>
+        <li><a href="#about"          class="nav-link">About</a></li>
+        <li><a href="#skills"         class="nav-link">Skills</a></li>
+        <li><a href="#experience"     class="nav-link">Experience</a></li>
+        <li><a href="#projects"       class="nav-link">Projects</a></li>
+        <li><a href="#certifications" class="nav-link">Certifications</a></li>
+        <li><a href="#contact"        class="nav-link">Contact</a></li>
+      </ul>
+
+      <!-- Desktop CTA -->
+      <a href="#" class="hidden md:inline-flex btn-outline" onclick="alert('CV download would be linked here.')">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+        Download CV
+      </a>
+
+      <!-- Mobile Hamburger -->
+      <button id="menu-toggle" class="md:hidden text-cyber-muted hover:text-cyber-accent transition-colors">
+        <i data-lucide="menu" class="w-5 h-5" id="menu-icon"></i>
+      </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="md:hidden flex-col gap-4 pt-4 px-2 pb-4 border-t border-cyber-faint/20 mt-3">
+      <a href="#home"           class="nav-link block py-1.5" onclick="closeMenu()">Home</a>
+      <a href="#about"          class="nav-link block py-1.5" onclick="closeMenu()">About</a>
+      <a href="#skills"         class="nav-link block py-1.5" onclick="closeMenu()">Skills</a>
+      <a href="#experience"     class="nav-link block py-1.5" onclick="closeMenu()">Experience</a>
+      <a href="#projects"       class="nav-link block py-1.5" onclick="closeMenu()">Projects</a>
+      <a href="#certifications" class="nav-link block py-1.5" onclick="closeMenu()">Certifications</a>
+      <a href="#contact"        class="nav-link block py-1.5" onclick="closeMenu()">Contact</a>
+      <a href="#" class="btn-outline mt-2 self-start" onclick="alert('CV download would be linked here.')">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i> Download CV
+      </a>
+    </div>
+  </nav>
+
+  <!-- =============================================
+       HERO SECTION
+  ============================================= -->
+  <section id="home" class="relative min-h-screen flex items-center overflow-hidden grid-bg">
+
+    <!-- Particle Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Radial glow -->
+    <div class="absolute inset-0 pointer-events-none">
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full"
+           style="background:radial-gradient(circle,rgba(0,200,255,0.04) 0%,transparent 70%)"></div>
+    </div>
+
+    <!-- Decorative hex rings -->
+    <div class="hex-deco" style="top:-80px;right:-80px;"></div>
+    <div class="hex-deco" style="bottom:-100px;left:-100px;width:180px;height:180px;"></div>
+
+    <div class="relative max-w-6xl mx-auto px-6 md:px-10 py-32 w-full">
+      <div class="max-w-3xl">
+
+        <!-- Status badge -->
+        <div class="status-badge mb-8 inline-flex reveal">
+          <div class="status-dot"></div>
+          <span>Available for opportunities</span>
+        </div>
+
+        <!-- Terminal prompt line -->
+        <div class="font-mono text-cyber-muted text-xs mb-3 reveal" style="transition-delay:0.1s">
+          <span class="text-cyber-accent">~/portfolio</span> <span class="text-cyber-faint">$</span> <span>whoami</span>
+        </div>
+
+        <!-- Name -->
+        <h1 class="font-display font-extrabold leading-none mb-4 reveal hero-title"
+            style="font-size:clamp(2.6rem,6vw,5rem);transition-delay:0.15s">
+          <span class="glitch" data-text="Ryad Serkouh">Ryad Serkouh</span>
+        </h1>
+
+        <!-- Title -->
+        <div class="font-mono text-cyber-accent text-sm md:text-base mb-6 reveal cursor-blink"
+             style="transition-delay:0.2s" id="typed-title">
+          Cybersecurity Consultant
+        </div>
+
+        <!-- Sub titles -->
+        <div class="flex flex-wrap gap-2 mb-8 reveal" style="transition-delay:0.25s">
+          <span class="skill-tag"><i data-lucide="shield" class="w-3 h-3"></i> SOC Analyst</span>
+          <span class="skill-tag"><i data-lucide="network" class="w-3 h-3"></i> Infrastructure Security</span>
+          <span class="skill-tag green"><i data-lucide="map-pin" class="w-3 h-3"></i> Rabat, Morocco</span>
+        </div>
+
+        <!-- Summary -->
+        <p class="text-cyber-muted text-sm leading-relaxed max-w-xl mb-10 reveal" style="transition-delay:0.3s">
+          Passionate about network technologies and information security. Experienced in designing,
+          securing and optimizing infrastructures while performing practical cybersecurity operations
+          including SIEM deployment, vulnerability assessment and penetration testing.
+        </p>
+
+        <!-- CTAs -->
+        <div class="flex flex-wrap gap-4 reveal" style="transition-delay:0.35s">
+          <a href="#contact" class="btn-primary">
+            <i data-lucide="terminal" class="w-4 h-4"></i>
+            Get In Touch
+          </a>
+          <a href="https://www.linkedin.com/in/ryadserkouh" target="_blank" rel="noopener" class="btn-outline">
+            <i data-lucide="linkedin" class="w-4 h-4"></i>
+            LinkedIn
+          </a>
+          <a href="#" class="btn-outline" onclick="alert('CV download link here.')">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Download CV
+          </a>
+        </div>
+
+        <!-- Scroll hint -->
+        <div class="mt-16 flex items-center gap-2 text-cyber-faint text-xs font-mono reveal" style="transition-delay:0.5s">
+          <i data-lucide="arrow-down" class="w-3.5 h-3.5 animate-bounce"></i>
+          <span>scroll to explore</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       ABOUT SECTION
+  ============================================= -->
+  <section id="about" class="py-24 px-6 md:px-10 relative">
+    <div class="section-divider mb-0"></div>
+    <div class="max-w-6xl mx-auto pt-16">
+
+      <div class="section-label reveal">About Me</div>
+      <h2 class="font-display font-bold text-3xl md:text-4xl mb-12 reveal" style="transition-delay:0.05s">
+        Profile <span class="text-cyber-accent">Overview</span>
+      </h2>
+
+      <div class="grid md:grid-cols-2 gap-12 items-start">
+
+        <!-- Left: text block -->
+        <div class="reveal" style="transition-delay:0.1s">
+          <div class="bracket-box p-6 card">
+            <!-- Terminal header -->
+            <div class="flex items-center gap-2 mb-5 pb-4 border-b border-cyber-faint/20">
+              <div class="w-3 h-3 rounded-full bg-red-500/70"></div>
+              <div class="w-3 h-3 rounded-full bg-yellow-400/70"></div>
+              <div class="w-3 h-3 rounded-full bg-green-500/70"></div>
+              <span class="ml-3 font-mono text-xs text-cyber-faint">profile.sh</span>
+            </div>
+
+            <div class="font-mono text-xs text-cyber-muted space-y-2 leading-relaxed">
+              <div><span class="text-cyber-accent">$ </span><span class="text-cyber-muted/70">cat profile.txt</span></div>
+              <div class="mt-3 text-sm leading-7">
+                <span class="text-cyber-green">Name:</span>
+                <span class="text-white ml-2">Ryad Serkouh</span>
+              </div>
+              <div>
+                <span class="text-cyber-green">Role:</span>
+                <span class="text-white ml-2">Cybersecurity Consultant</span>
+              </div>
+              <div>
+                <span class="text-cyber-green">Location:</span>
+                <span class="text-white ml-2">Rabat, Morocco</span>
+              </div>
+              <div>
+                <span class="text-cyber-green">Email:</span>
+                <span class="text-cyber-accent ml-2">serkouhryad@gmail.com</span>
+              </div>
+              <div class="pt-3 border-t border-cyber-faint/20 text-cyber-muted leading-7">
+                Cybersecurity Consultant passionate about network technologies
+                and information security. Experienced in designing, securing and
+                optimizing infrastructures while performing practical operations
+                including SIEM deployment, vulnerability assessment, penetration
+                testing and network security architecture.
+              </div>
+              <div class="pt-2 text-cyber-accent/80 text-xs">
+                [ Focused on strengthening system resilience ]
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: soft skills + languages -->
+        <div class="space-y-8 reveal" style="transition-delay:0.15s">
+
+          <!-- Soft Skills -->
+          <div>
+            <div class="section-label mb-4">Soft Skills</div>
+            <div class="grid grid-cols-2 gap-3">
+              <!-- Each soft skill item -->
+              <div class="flex items-center gap-3 card p-3">
+                <i data-lucide="zap" class="w-4 h-4 text-cyber-accent shrink-0"></i>
+                <span class="font-mono text-xs text-cyber-muted">Problem Solving</span>
+              </div>
+              <div class="flex items-center gap-3 card p-3">
+                <i data-lucide="eye" class="w-4 h-4 text-cyber-accent shrink-0"></i>
+                <span class="font-mono text-xs text-cyber-muted">Technology Watch</span>
+              </div>
+              <div class="flex items-center gap-3 card p-3">
+                <i data-lucide="brain" class="w-4 h-4 text-cyber-accent shrink-0"></i>
+                <span class="font-mono text-xs text-cyber-muted">Critical Thinking</span>
+              </div>
+              <div class="flex items-center gap-3 card p-3">
+                <i data-lucide="users" class="w-4 h-4 text-cyber-accent shrink-0"></i>
+                <span class="font-mono text-xs text-cyber-muted">Teamwork</span>
+              </div>
+              <div class="flex items-center gap-3 card p-3">
+                <i data-lucide="message-circle" class="w-4 h-4 text-cyber-accent shrink-0"></i>
+                <span class="font-mono text-xs text-cyber-muted">Communication</span>
+              </div>
+              <div class="flex items-center gap-3 card p-3">
+                <i data-lucide="rocket" class="w-4 h-4 text-cyber-accent shrink-0"></i>
+                <span class="font-mono text-xs text-cyber-muted">Fast Learning</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Languages -->
+          <div>
+            <div class="section-label mb-4">Languages</div>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs text-cyber-muted">English</span>
+                <div class="flex-1 progress-bar mx-4"><div class="progress-fill" data-width="88"></div></div>
+                <span class="font-mono text-xs text-cyber-accent">Pro</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs text-cyber-muted">French</span>
+                <div class="flex-1 progress-bar mx-4"><div class="progress-fill" data-width="92"></div></div>
+                <span class="font-mono text-xs text-cyber-accent">Pro</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs text-cyber-muted">Arabic</span>
+                <div class="flex-1 progress-bar mx-4"><div class="progress-fill" data-width="100"></div></div>
+                <span class="font-mono text-xs text-cyber-accent">Native</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Current Focus -->
+          <div class="card p-5 border-l-2" style="border-left-color: var(--green);">
+            <div class="flex items-center gap-2 mb-3">
+              <i data-lucide="target" class="w-4 h-4 text-cyber-green"></i>
+              <span class="font-mono text-xs text-cyber-green tracking-wider uppercase">Current Focus</span>
+            </div>
+            <p class="font-mono text-xs text-cyber-muted leading-relaxed">
+              Preparing for advanced cybersecurity certifications and expanding expertise
+              in SOC operations, penetration testing and infrastructure security.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       SKILLS SECTION
+  ============================================= -->
+  <section id="skills" class="py-24 px-6 md:px-10 bg-cyber-surface relative">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="section-label reveal">Technical Arsenal</div>
+      <h2 class="font-display font-bold text-3xl md:text-4xl mb-4 reveal" style="transition-delay:0.05s">
+        Skills & <span class="text-cyber-accent">Expertise</span>
+      </h2>
+      <p class="font-mono text-xs text-cyber-muted mb-12 reveal" style="transition-delay:0.08s">
+        // Curated set of tools, technologies and disciplines
+      </p>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Cybersecurity -->
+        <div class="card p-6 reveal" style="transition-delay:0.1s">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-9 h-9 rounded-md flex items-center justify-center" style="background:var(--accent-dim);border:1px solid rgba(0,200,255,0.2)">
+              <i data-lucide="shield-check" class="w-4.5 h-4.5 text-cyber-accent" style="width:18px;height:18px"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm">Cybersecurity</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-tag">SIEM Deployment</span>
+            <span class="skill-tag">Wazuh / ELK</span>
+            <span class="skill-tag">LogPoint</span>
+            <span class="skill-tag">Nessus</span>
+            <span class="skill-tag">Pentesting</span>
+            <span class="skill-tag">Security Monitoring</span>
+            <span class="skill-tag">Risk Analysis</span>
+            <span class="skill-tag">EDR Deployment</span>
+            <span class="skill-tag">Firewall Hardening</span>
+          </div>
+        </div>
+
+        <!-- Networking -->
+        <div class="card p-6 reveal" style="transition-delay:0.15s">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-9 h-9 rounded-md flex items-center justify-center" style="background:var(--accent-dim);border:1px solid rgba(0,200,255,0.2)">
+              <i data-lucide="network" style="width:18px;height:18px" class="text-cyber-accent"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm">Networking</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-tag">Routing & Switching</span>
+            <span class="skill-tag">Traffic Analysis</span>
+            <span class="skill-tag">WAN Optimization</span>
+            <span class="skill-tag">Load Balancing</span>
+          </div>
+        </div>
+
+        <!-- Firewalls -->
+        <div class="card p-6 reveal" style="transition-delay:0.2s">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-9 h-9 rounded-md flex items-center justify-center" style="background:var(--accent-dim);border:1px solid rgba(0,200,255,0.2)">
+              <i data-lucide="flame" style="width:18px;height:18px" class="text-cyber-accent"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm">Firewalls</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-tag">Fortinet Fortigate</span>
+            <span class="skill-tag">WatchGuard</span>
+            <span class="skill-tag">Sophos XG</span>
+          </div>
+        </div>
+
+        <!-- NAC -->
+        <div class="card p-6 reveal" style="transition-delay:0.25s">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-9 h-9 rounded-md flex items-center justify-center" style="background:var(--accent-dim);border:1px solid rgba(0,200,255,0.2)">
+              <i data-lucide="lock" style="width:18px;height:18px" class="text-cyber-accent"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm">Network Access Control</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-tag">FortiNAC</span>
+            <span class="skill-tag">Extreme Networks NAC</span>
+          </div>
+        </div>
+
+        <!-- Cloud -->
+        <div class="card p-6 reveal" style="transition-delay:0.3s">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-9 h-9 rounded-md flex items-center justify-center" style="background:var(--accent-dim);border:1px solid rgba(0,200,255,0.2)">
+              <i data-lucide="cloud" style="width:18px;height:18px" class="text-cyber-accent"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm">Cloud & Network Platforms</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-tag">Cisco Meraki</span>
+            <span class="skill-tag">Nuclias Cloud</span>
+          </div>
+        </div>
+
+        <!-- Virtualization -->
+        <div class="card p-6 reveal" style="transition-delay:0.35s">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-9 h-9 rounded-md flex items-center justify-center" style="background:var(--accent-dim);border:1px solid rgba(0,200,255,0.2)">
+              <i data-lucide="layers" style="width:18px;height:18px" class="text-cyber-accent"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm">Virtualization</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-tag">VMware ESXi</span>
+            <span class="skill-tag">VMware Workstation</span>
+            <span class="skill-tag">VirtualBox</span>
+            <span class="skill-tag">Proxmox</span>
+          </div>
+        </div>
+
+        <!-- Operating Systems -->
+        <div class="card p-6 reveal" style="transition-delay:0.4s">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-9 h-9 rounded-md flex items-center justify-center" style="background:var(--accent-dim);border:1px solid rgba(0,200,255,0.2)">
+              <i data-lucide="monitor" style="width:18px;height:18px" class="text-cyber-accent"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm">Operating Systems</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-tag">Windows</span>
+            <span class="skill-tag green">Kali Linux</span>
+            <span class="skill-tag green">Debian / Ubuntu</span>
+            <span class="skill-tag green">Fedora</span>
+          </div>
+        </div>
+
+        <!-- Telephony -->
+        <div class="card p-6 reveal" style="transition-delay:0.45s">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-9 h-9 rounded-md flex items-center justify-center" style="background:var(--accent-dim);border:1px solid rgba(0,200,255,0.2)">
+              <i data-lucide="phone" style="width:18px;height:18px" class="text-cyber-accent"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm">Telephony</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-tag">AVAYA PBX</span>
+            <span class="skill-tag">D-Link PBX</span>
+            <span class="skill-tag">IP Telephony</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       EXPERIENCE SECTION
+  ============================================= -->
+  <section id="experience" class="py-24 px-6 md:px-10">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="section-label reveal">Work History</div>
+      <h2 class="font-display font-bold text-3xl md:text-4xl mb-12 reveal" style="transition-delay:0.05s">
+        Professional <span class="text-cyber-accent">Experience</span>
+      </h2>
+
+      <div class="space-y-8">
+
+        <!-- Experience 1 -->
+        <div class="relative pl-7 reveal" style="transition-delay:0.1s">
+          <div class="timeline-line"></div>
+          <div class="flex items-start gap-4">
+            <div class="timeline-dot mt-1.5"></div>
+            <div class="flex-1 card p-6">
+              <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="font-display font-bold text-lg text-white">Cybersecurity Consultant <span class="text-cyber-accent">|</span> Team Leader</h3>
+                  <div class="flex items-center gap-2 mt-1">
+                    <i data-lucide="building-2" class="w-3.5 h-3.5 text-cyber-muted"></i>
+                    <span class="font-mono text-xs text-cyber-muted">SMA Services — Rabat</span>
+                  </div>
+                </div>
+                <div class="font-mono text-xs text-cyber-accent bg-cyber-elevated border border-cyber-faint/30 px-3 py-1.5 rounded-sm shrink-0">
+                  Aug 2023 — Present
+                </div>
+              </div>
+              <div class="accent-line"></div>
+              <ul class="space-y-2 mt-4">
+                <li class="flex items-start gap-2 font-mono text-xs text-cyber-muted">
+                  <span class="text-cyber-accent mt-0.5 shrink-0">▸</span>
+                  Design and deploy secure network infrastructures
+                </li>
+                <li class="flex items-start gap-2 font-mono text-xs text-cyber-muted">
+                  <span class="text-cyber-accent mt-0.5 shrink-0">▸</span>
+                  Install and configure firewalls (Fortinet, WatchGuard, Sophos)
+                </li>
+                <li class="flex items-start gap-2 font-mono text-xs text-cyber-muted">
+                  <span class="text-cyber-accent mt-0.5 shrink-0">▸</span>
+                  Deploy SIEM solutions (LogPoint, Wazuh, ELK)
+                </li>
+                <li class="flex items-start gap-2 font-mono text-xs text-cyber-muted">
+                  <span class="text-cyber-accent mt-0.5 shrink-0">▸</span>
+                  Implement NAC solutions (FortiNAC, Extreme Networks)
+                </li>
+                <li class="flex items-start gap-2 font-mono text-xs text-cyber-muted">
+                  <span class="text-cyber-accent mt-0.5 shrink-0">▸</span>
+                  Lead technical teams and support clients in cybersecurity architecture
+                </li>
+                <li class="flex items-start gap-2 font-mono text-xs text-cyber-muted">
+                  <span class="text-cyber-accent mt-0.5 shrink-0">▸</span>
+                  Conduct cybersecurity risk assessments and penetration testing
+                </li>
+              </ul>
+              <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-cyber-faint/20">
+                <span class="skill-tag"><i data-lucide="shield" class="w-3 h-3"></i> SIEM</span>
+                <span class="skill-tag">Pentesting</span>
+                <span class="skill-tag">Firewall Config</span>
+                <span class="skill-tag green">Team Lead</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Experience 2 -->
+        <div class="relative pl-7 reveal" style="transition-delay:0.15s">
+          <div class="flex items-start gap-4">
+            <div class="timeline-dot mt-1.5" style="background:var(--green);box-shadow:0 0 8px var(--green)"></div>
+            <div class="flex-1 card p-6">
+              <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="font-display font-bold text-lg text-white">SOC Analyst</h3>
+                  <div class="flex items-center gap-2 mt-1">
+                    <i data-lucide="building-2" class="w-3.5 h-3.5 text-cyber-muted"></i>
+                    <span class="font-mono text-xs text-cyber-muted">Cyber Value — Rabat</span>
+                  </div>
+                </div>
+                <div class="font-mono text-xs text-cyber-green bg-cyber-elevated border border-cyber-faint/30 px-3 py-1.5 rounded-sm shrink-0">
+                  May 2023
+                </div>
+              </div>
+              <div class="accent-line" style="background:linear-gradient(90deg,var(--green),transparent)"></div>
+              <ul class="space-y-2 mt-4">
+                <li class="flex items-start gap-2 font-mono text-xs text-cyber-muted">
+                  <span class="text-cyber-green mt-0.5 shrink-0">▸</span>
+                  Deploy and configure Wazuh SIEM
+                </li>
+                <li class="flex items-start gap-2 font-mono text-xs text-cyber-muted">
+                  <span class="text-cyber-green mt-0.5 shrink-0">▸</span>
+                  Configure Fortigate firewall
+                </li>
+                <li class="flex items-start gap-2 font-mono text-xs text-cyber-muted">
+                  <span class="text-cyber-green mt-0.5 shrink-0">▸</span>
+                  Perform vulnerability scanning using Nessus
+                </li>
+                <li class="flex items-start gap-2 font-mono text-xs text-cyber-muted">
+                  <span class="text-cyber-green mt-0.5 shrink-0">▸</span>
+                  Integrate VirusTotal with Wazuh for threat intelligence
+                </li>
+                <li class="flex items-start gap-2 font-mono text-xs text-cyber-muted">
+                  <span class="text-cyber-green mt-0.5 shrink-0">▸</span>
+                  Conduct penetration testing and analyze security incidents
+                </li>
+              </ul>
+              <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-cyber-faint/20">
+                <span class="skill-tag">Wazuh SIEM</span>
+                <span class="skill-tag">Nessus</span>
+                <span class="skill-tag">Fortigate</span>
+                <span class="skill-tag green">SOC Operations</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       PROJECTS SECTION
+  ============================================= -->
+  <section id="projects" class="py-24 px-6 md:px-10 bg-cyber-surface relative overflow-hidden">
+    <!-- Decorative grid line -->
+    <div class="absolute right-0 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-cyber-accent/10 to-transparent"></div>
+
+    <div class="max-w-6xl mx-auto">
+
+      <div class="section-label reveal">Deployments & Work</div>
+      <h2 class="font-display font-bold text-3xl md:text-4xl mb-12 reveal" style="transition-delay:0.05s">
+        Key <span class="text-cyber-accent">Projects</span>
+      </h2>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+        <!-- Project items -->
+        <div class="cert-item reveal" style="transition-delay:0.1s">
+          <div class="cert-icon"><i data-lucide="activity" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">SIEM Solution Deployment</div>
+            <div class="font-mono text-xs text-cyber-muted mt-1">LogPoint implementation & configuration</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.12s">
+          <div class="cert-icon"><i data-lucide="hard-drive" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">NAS Infrastructure</div>
+            <div class="font-mono text-xs text-cyber-muted mt-1">Network Attached Storage deployment</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.14s">
+          <div class="cert-icon"><i data-lucide="lock" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">FortiNAC Deployment</div>
+            <div class="font-mono text-xs text-cyber-muted mt-1">Network Access Control implementation</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.16s">
+          <div class="cert-icon"><i data-lucide="shield" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">Sophos Intercept X</div>
+            <div class="font-mono text-xs text-cyber-muted mt-1">Endpoint security solution installation</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.18s">
+          <div class="cert-icon"><i data-lucide="flame" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">WatchGuard Firewall</div>
+            <div class="font-mono text-xs text-cyber-muted mt-1">Perimeter firewall deployment</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.2s">
+          <div class="cert-icon"><i data-lucide="cloud" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">Cisco Meraki Cloud</div>
+            <div class="font-mono text-xs text-cyber-muted mt-1">Cloud-managed infrastructure deployment</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.22s">
+          <div class="cert-icon"><i data-lucide="network" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">Secure Network Infrastructure</div>
+            <div class="font-mono text-xs text-cyber-muted mt-1">End-to-end secure architecture design</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.24s">
+          <div class="cert-icon"><i data-lucide="search" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">Network Security Audit</div>
+            <div class="font-mono text-xs text-cyber-muted mt-1">Comprehensive security assessment</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.26s">
+          <div class="cert-icon"><i data-lucide="globe" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">WAF Security Improvement</div>
+            <div class="font-mono text-xs text-cyber-muted mt-1">Web Application Firewall hardening</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.28s">
+          <div class="cert-icon"><i data-lucide="mail" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">Secure Email Gateway</div>
+            <div class="font-mono text-xs text-cyber-muted mt-1">Email security solution deployment</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.3s">
+          <div class="cert-icon"><i data-lucide="cpu" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">Endpoint Security</div>
+            <div class="font-mono text-xs text-cyber-muted mt-1">Enterprise endpoint protection rollout</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.32s">
+          <div class="cert-icon"><i data-lucide="phone" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">AVAYA IP Telephony</div>
+            <div class="font-mono text-xs text-cyber-muted mt-1">IP telephony infrastructure setup</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.34s">
+          <div class="cert-icon"><i data-lucide="git-branch" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">L3 Switch Configuration</div>
+            <div class="font-mono text-xs text-cyber-muted mt-1">Layer 3 switching and VLAN setup</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       CERTIFICATIONS SECTION
+  ============================================= -->
+  <section id="certifications" class="py-24 px-6 md:px-10">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="section-label reveal">Credentials</div>
+      <h2 class="font-display font-bold text-3xl md:text-4xl mb-4 reveal" style="transition-delay:0.05s">
+        Certifications <span class="text-cyber-accent">&</span> Training
+      </h2>
+      <p class="font-mono text-xs text-cyber-muted mb-12 reveal" style="transition-delay:0.08s">
+        // Verified credentials and professional training completed
+      </p>
+
+      <div class="grid md:grid-cols-2 gap-4">
+
+        <!-- Cert items -->
+        <div class="cert-item reveal" style="transition-delay:0.1s">
+          <div class="cert-icon"><i data-lucide="award" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">Fortinet Certified Fundamentals in Cybersecurity</div>
+            <div class="font-mono text-xs text-cyber-accent mt-0.5">Fortinet</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.12s">
+          <div class="cert-icon"><i data-lucide="award" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">Fortinet Certified Associate in Cybersecurity</div>
+            <div class="font-mono text-xs text-cyber-accent mt-0.5">Fortinet</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.14s">
+          <div class="cert-icon"><i data-lucide="shield-check" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">Sophos Firewall XG Engineer</div>
+            <div class="font-mono text-xs text-cyber-accent mt-0.5">Sophos</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.16s">
+          <div class="cert-icon"><i data-lucide="shield-check" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">Sophos Central Endpoint Engineer</div>
+            <div class="font-mono text-xs text-cyber-accent mt-0.5">Sophos</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.18s">
+          <div class="cert-icon"><i data-lucide="star" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">Extreme Networks Certified Associate</div>
+            <div class="font-mono text-xs text-cyber-accent mt-0.5">Extreme Networks</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.2s">
+          <div class="cert-icon"><i data-lucide="book-open" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">CCNA v7 — Introduction to Networks</div>
+            <div class="font-mono text-xs text-cyber-accent mt-0.5">Cisco</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.22s">
+          <div class="cert-icon"><i data-lucide="book-open" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">CCNA v7 — Switching, Routing & Wireless</div>
+            <div class="font-mono text-xs text-cyber-accent mt-0.5">Cisco</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.24s">
+          <div class="cert-icon"><i data-lucide="book-open" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">CCNA v7 — Enterprise Networking, Security & Automation</div>
+            <div class="font-mono text-xs text-cyber-accent mt-0.5">Cisco</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.26s">
+          <div class="cert-icon"><i data-lucide="terminal" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">Practical Ethical Hacking</div>
+            <div class="font-mono text-xs text-cyber-accent mt-0.5">TCM Security</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.28s">
+          <div class="cert-icon"><i data-lucide="shield" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">Cisco Cybersecurity Essentials</div>
+            <div class="font-mono text-xs text-cyber-accent mt-0.5">Cisco</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.3s">
+          <div class="cert-icon"><i data-lucide="alert-triangle" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">Incident Response, BC & DR Concepts</div>
+            <div class="font-mono text-xs text-cyber-accent mt-0.5">ISC2</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.32s">
+          <div class="cert-icon"><i data-lucide="wifi" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">WatchGuard Network Security Sales</div>
+            <div class="font-mono text-xs text-cyber-accent mt-0.5">WatchGuard</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.34s">
+          <div class="cert-icon"><i data-lucide="cpu" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">Nucleon EDR Certified Administrator</div>
+            <div class="font-mono text-xs text-cyber-accent mt-0.5">Nucleon</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.36s">
+          <div class="cert-icon"><i data-lucide="activity" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">LogPoint SIEM Complete Guide</div>
+            <div class="font-mono text-xs text-cyber-accent mt-0.5">LogPoint</div>
+          </div>
+        </div>
+
+        <div class="cert-item reveal" style="transition-delay:0.38s">
+          <div class="cert-icon"><i data-lucide="graduation-cap" style="width:15px;height:15px"></i></div>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">Junior Cybersecurity Analyst Career Path</div>
+            <div class="font-mono text-xs text-cyber-accent mt-0.5">Cisco Networking Academy</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       TECHNICAL STACK SECTION
+  ============================================= -->
+  <section id="techstack" class="py-24 px-6 md:px-10 bg-cyber-surface">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="section-label reveal">Tools of the Trade</div>
+      <h2 class="font-display font-bold text-3xl md:text-4xl mb-12 reveal" style="transition-delay:0.05s">
+        Technical <span class="text-cyber-accent">Stack</span>
+      </h2>
+
+      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
+
+        <!-- Tech Icons using SVG emoji-style icons -->
+        <div class="tech-icon reveal" style="transition-delay:0.05s">
+          <svg viewBox="0 0 40 40" class="w-8 h-8"><circle cx="20" cy="20" r="18" fill="none" stroke="#ee0000" stroke-width="2"/><text x="20" y="26" text-anchor="middle" fill="#ee0000" font-size="14" font-weight="bold">F</text></svg>
+          <span>Fortinet</span>
+        </div>
+
+        <div class="tech-icon reveal" style="transition-delay:0.07s">
+          <svg viewBox="0 0 40 40" class="w-8 h-8"><rect x="4" y="4" width="32" height="32" rx="4" fill="none" stroke="#00c8ff" stroke-width="1.5"/><path d="M10 20h20M20 10v20" stroke="#00c8ff" stroke-width="1.5"/></svg>
+          <span>Cisco</span>
+        </div>
+
+        <div class="tech-icon reveal" style="transition-delay:0.09s">
+          <svg viewBox="0 0 40 40" class="w-8 h-8"><polygon points="20,4 36,12 36,28 20,36 4,28 4,12" fill="none" stroke="#00ff9d" stroke-width="1.5"/><circle cx="20" cy="20" r="5" fill="#00ff9d"/></svg>
+          <span>Wazuh</span>
+        </div>
+
+        <div class="tech-icon reveal" style="transition-delay:0.11s">
+          <svg viewBox="0 0 40 40" class="w-8 h-8"><rect x="4" y="14" width="32" height="12" rx="3" fill="none" stroke="#f59e0b" stroke-width="1.5"/><circle cx="12" cy="20" r="3" fill="#f59e0b"/><path d="M20 20h12" stroke="#f59e0b" stroke-width="1.5"/></svg>
+          <span>ELK Stack</span>
+        </div>
+
+        <div class="tech-icon reveal" style="transition-delay:0.13s">
+          <svg viewBox="0 0 40 40" class="w-8 h-8"><path d="M8 32L20 8L32 32" fill="none" stroke="#00c8ff" stroke-width="1.5"/><line x1="12" y1="24" x2="28" y2="24" stroke="#00c8ff" stroke-width="1.5"/></svg>
+          <span>Nessus</span>
+        </div>
+
+        <div class="tech-icon reveal" style="transition-delay:0.15s">
+          <svg viewBox="0 0 40 40" class="w-8 h-8"><circle cx="20" cy="20" r="14" fill="none" stroke="#6366f1" stroke-width="1.5"/><path d="M14 20c0-3.3 2.7-6 6-6s6 2.7 6 6-2.7 6-6 6" fill="none" stroke="#6366f1" stroke-width="1.5"/></svg>
+          <span>VMware</span>
+        </div>
+
+        <div class="tech-icon reveal" style="transition-delay:0.17s">
+          <svg viewBox="0 0 40 40" class="w-8 h-8"><rect x="4" y="8" width="32" height="24" rx="3" fill="none" stroke="#0078d4" stroke-width="1.5"/><path d="M4 16h32" stroke="#0078d4" stroke-width="1.5"/></svg>
+          <span>Windows</span>
+        </div>
+
+        <div class="tech-icon reveal" style="transition-delay:0.19s">
+          <svg viewBox="0 0 40 40" class="w-8 h-8"><circle cx="20" cy="20" r="8" fill="none" stroke="#00ff9d" stroke-width="1.5"/><circle cx="20" cy="20" r="3" fill="#00ff9d"/><line x1="20" y1="4" x2="20" y2="12" stroke="#00ff9d" stroke-width="1.5"/><line x1="20" y1="28" x2="20" y2="36" stroke="#00ff9d" stroke-width="1.5"/><line x1="4" y1="20" x2="12" y2="20" stroke="#00ff9d" stroke-width="1.5"/><line x1="28" y1="20" x2="36" y2="20" stroke="#00ff9d" stroke-width="1.5"/></svg>
+          <span>Kali Linux</span>
+        </div>
+
+        <div class="tech-icon reveal" style="transition-delay:0.21s">
+          <svg viewBox="0 0 40 40" class="w-8 h-8"><path d="M20 6c7.7 0 14 6.3 14 14S27.7 34 20 34 6 27.7 6 20 12.3 6 20 6z" fill="none" stroke="#ff6600" stroke-width="1.5"/><path d="M12 20h16M20 12v16" stroke="#ff6600" stroke-width="1.5"/></svg>
+          <span>LogPoint</span>
+        </div>
+
+        <div class="tech-icon reveal" style="transition-delay:0.23s">
+          <svg viewBox="0 0 40 40" class="w-8 h-8"><rect x="6" y="10" width="28" height="20" rx="2" fill="none" stroke="#00c8ff" stroke-width="1.5"/><path d="M6 16h28" stroke="#00c8ff" stroke-width="1.5"/><path d="M14 10V8M26 10V8" stroke="#00c8ff" stroke-width="1.5"/></svg>
+          <span>Proxmox</span>
+        </div>
+
+        <div class="tech-icon reveal" style="transition-delay:0.25s">
+          <svg viewBox="0 0 40 40" class="w-8 h-8"><path d="M20 8l3 9h9l-7 5 3 9-8-6-8 6 3-9-7-5h9z" fill="none" stroke="#00c8ff" stroke-width="1.5"/></svg>
+          <span>WatchGuard</span>
+        </div>
+
+        <div class="tech-icon reveal" style="transition-delay:0.27s">
+          <svg viewBox="0 0 40 40" class="w-8 h-8"><circle cx="20" cy="20" r="14" fill="none" stroke="#1ba94c" stroke-width="1.5"/><path d="M14 20l4 4 8-8" stroke="#1ba94c" stroke-width="2"/></svg>
+          <span>Sophos</span>
+        </div>
+
+        <div class="tech-icon reveal" style="transition-delay:0.29s">
+          <svg viewBox="0 0 40 40" class="w-8 h-8"><path d="M8 28l6-12 6 8 4-6 6 10z" fill="none" stroke="#f59e0b" stroke-width="1.5"/><circle cx="20" cy="12" r="3" fill="#f59e0b"/></svg>
+          <span>Meraki</span>
+        </div>
+
+        <div class="tech-icon reveal" style="transition-delay:0.31s">
+          <svg viewBox="0 0 40 40" class="w-8 h-8"><rect x="6" y="12" width="28" height="16" rx="2" fill="none" stroke="#6366f1" stroke-width="1.5"/><path d="M12 12V9M28 12V9" stroke="#6366f1" stroke-width="1.5"/><circle cx="14" cy="20" r="2" fill="#6366f1"/><circle cx="20" cy="20" r="2" fill="#6366f1"/><circle cx="26" cy="20" r="2" fill="#6366f1"/></svg>
+          <span>VirtualBox</span>
+        </div>
+
+        <div class="tech-icon reveal" style="transition-delay:0.33s">
+          <svg viewBox="0 0 40 40" class="w-8 h-8"><path d="M10 14l10-6 10 6v12l-10 6-10-6z" fill="none" stroke="#9ca3af" stroke-width="1.5"/><path d="M10 14l10 6 10-6M20 20v12" stroke="#9ca3af" stroke-width="1.5"/></svg>
+          <span>FortiNAC</span>
+        </div>
+
+        <div class="tech-icon reveal" style="transition-delay:0.35s">
+          <svg viewBox="0 0 40 40" class="w-8 h-8"><path d="M20 8c6.6 0 12 5.4 12 12 0 4.4-2.4 8.3-6 10.4" fill="none" stroke="#7b2d8b" stroke-width="1.5"/><path d="M20 8C13.4 8 8 13.4 8 20c0 4.4 2.4 8.3 6 10.4" fill="none" stroke="#7b2d8b" stroke-width="1.5"/><circle cx="20" cy="20" r="3" fill="#7b2d8b"/></svg>
+          <span>Extreme NAC</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       CONTACT SECTION
+  ============================================= -->
+  <section id="contact" class="py-24 px-6 md:px-10 relative overflow-hidden">
+
+    <!-- Background accent -->
+    <div class="absolute top-0 right-0 w-1/3 h-full pointer-events-none"
+         style="background:radial-gradient(ellipse at right,rgba(0,200,255,0.04),transparent 70%)"></div>
+
+    <div class="max-w-6xl mx-auto">
+
+      <div class="section-label reveal">Get in Touch</div>
+      <h2 class="font-display font-bold text-3xl md:text-4xl mb-4 reveal" style="transition-delay:0.05s">
+        Contact <span class="text-cyber-accent">Me</span>
+      </h2>
+      <p class="font-mono text-xs text-cyber-muted mb-12 reveal" style="transition-delay:0.08s">
+        // Open to consulting opportunities, collaborations and security projects
+      </p>
+
+      <div class="grid md:grid-cols-2 gap-12">
+
+        <!-- Left: Contact Info -->
+        <div class="space-y-6 reveal" style="transition-delay:0.1s">
+
+          <div class="card p-5 flex items-center gap-4">
+            <div class="w-10 h-10 rounded-md flex items-center justify-center shrink-0" style="background:var(--accent-dim);border:1px solid rgba(0,200,255,0.2)">
+              <i data-lucide="mail" class="w-4 h-4 text-cyber-accent"></i>
+            </div>
+            <div>
+              <div class="font-mono text-xs text-cyber-muted mb-0.5">Email</div>
+              <a href="mailto:serkouhryad@gmail.com" class="font-mono text-sm text-white hover:text-cyber-accent transition-colors">serkouhryad@gmail.com</a>
+            </div>
+          </div>
+
+          <div class="card p-5 flex items-center gap-4">
+            <div class="w-10 h-10 rounded-md flex items-center justify-center shrink-0" style="background:var(--accent-dim);border:1px solid rgba(0,200,255,0.2)">
+              <i data-lucide="map-pin" class="w-4 h-4 text-cyber-accent"></i>
+            </div>
+            <div>
+              <div class="font-mono text-xs text-cyber-muted mb-0.5">Location</div>
+              <span class="font-mono text-sm text-white">Rabat, Morocco</span>
+            </div>
+          </div>
+
+          <div class="card p-5 flex items-center gap-4">
+            <div class="w-10 h-10 rounded-md flex items-center justify-center shrink-0" style="background:var(--accent-dim);border:1px solid rgba(0,200,255,0.2)">
+              <i data-lucide="linkedin" class="w-4 h-4 text-cyber-accent"></i>
+            </div>
+            <div>
+              <div class="font-mono text-xs text-cyber-muted mb-0.5">LinkedIn</div>
+              <a href="https://www.linkedin.com/in/ryadserkouh" target="_blank" rel="noopener"
+                 class="font-mono text-sm text-white hover:text-cyber-accent transition-colors">linkedin.com/in/ryadserkouh</a>
+            </div>
+          </div>
+
+          <!-- Social links row -->
+          <div class="flex gap-3 pt-2">
+            <a href="https://www.linkedin.com/in/ryadserkouh" target="_blank" rel="noopener"
+               class="btn-primary">
+              <i data-lucide="linkedin" class="w-4 h-4"></i>
+              LinkedIn Profile
+            </a>
+            <a href="mailto:serkouhryad@gmail.com" class="btn-outline">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              Email Me
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Message Form (cosmetic, no backend) -->
+        <div class="card p-6 reveal" style="transition-delay:0.15s">
+          <div class="flex items-center gap-2 mb-5 pb-4 border-b border-cyber-faint/20">
+            <i data-lucide="terminal" class="w-4 h-4 text-cyber-accent"></i>
+            <span class="font-mono text-xs text-cyber-muted">send_message.sh</span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="font-mono text-xs text-cyber-muted block mb-1.5">// Your Name</label>
+              <input type="text" placeholder="John Doe" class="form-input"/>
+            </div>
+            <div>
+              <label class="font-mono text-xs text-cyber-muted block mb-1.5">// Your Email</label>
+              <input type="email" placeholder="john@example.com" class="form-input"/>
+            </div>
+            <div>
+              <label class="font-mono text-xs text-cyber-muted block mb-1.5">// Subject</label>
+              <input type="text" placeholder="Security consultation inquiry" class="form-input"/>
+            </div>
+            <div>
+              <label class="font-mono text-xs text-cyber-muted block mb-1.5">// Message</label>
+              <textarea rows="4" placeholder="Describe your project or inquiry..." class="form-input resize-none"></textarea>
+            </div>
+            <button onclick="handleFormSubmit()" class="btn-primary w-full justify-center">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              Transmit Message
+            </button>
+            <div id="form-success" class="hidden font-mono text-xs text-cyber-green text-center pt-1">
+              ✓ Message queued. Will respond within 24h.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       FOOTER
+  ============================================= -->
+  <footer class="py-10 px-6 md:px-10 bg-cyber-surface">
+    <div class="footer-glow mb-8"></div>
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+
+        <!-- Logo + tagline -->
+        <div>
+          <div class="font-mono font-bold text-sm text-cyber-accent tracking-widest mb-1">
+            <span class="text-cyber-faint">&gt;_</span> R.SERKOUH
+          </div>
+          <div class="font-mono text-xs text-cyber-muted">Cybersecurity Consultant · Rabat, Morocco</div>
+        </div>
+
+        <!-- Nav links -->
+        <div class="flex flex-wrap justify-center gap-5">
+          <a href="#home"           class="nav-link text-xs">Home</a>
+          <a href="#about"          class="nav-link text-xs">About</a>
+          <a href="#skills"         class="nav-link text-xs">Skills</a>
+          <a href="#experience"     class="nav-link text-xs">Experience</a>
+          <a href="#projects"       class="nav-link text-xs">Projects</a>
+          <a href="#certifications" class="nav-link text-xs">Certifications</a>
+          <a href="#contact"        class="nav-link text-xs">Contact</a>
+        </div>
+
+        <!-- Social icons -->
+        <div class="flex items-center gap-3">
+          <a href="https://www.linkedin.com/in/ryadserkouh" target="_blank" rel="noopener"
+             class="w-8 h-8 flex items-center justify-center rounded border border-cyber-faint/30 text-cyber-muted hover:text-cyber-accent hover:border-cyber-accent/50 transition-colors">
+            <i data-lucide="linkedin" class="w-3.5 h-3.5"></i>
+          </a>
+          <a href="mailto:serkouhryad@gmail.com"
+             class="w-8 h-8 flex items-center justify-center rounded border border-cyber-faint/30 text-cyber-muted hover:text-cyber-accent hover:border-cyber-accent/50 transition-colors">
+            <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Bottom bar -->
+      <div class="mt-8 pt-6 border-t border-cyber-faint/15 flex flex-col md:flex-row items-center justify-between gap-3">
+        <div class="font-mono text-xs text-cyber-faint">
+          © 2025 Ryad Serkouh. All rights reserved.
+        </div>
+        <div class="font-mono text-xs text-cyber-faint flex items-center gap-1.5">
+          <span class="text-cyber-green">●</span>
+          Built with precision · Secured by design
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- =============================================
+       JAVASCRIPT — All interactions & animations
+  ============================================= -->
+  <script>
+    // =============================================
+    // INIT LUCIDE ICONS
+    // =============================================
+    lucide.createIcons();
+
+    // =============================================
+    // NAVBAR SCROLL BEHAVIOR
+    // =============================================
+    const navbar = document.getElementById('navbar');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('section[id]');
+
+    window.addEventListener('scroll', () => {
+      // Add scrolled class
+      if (window.scrollY > 60) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+
+      // Active nav link based on scroll position
+      let current = '';
+      sections.forEach(section => {
+        const top = section.offsetTop - 100;
+        if (window.scrollY >= top) {
+          current = section.getAttribute('id');
+        }
+      });
+
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${current}`) {
+          link.classList.add('active');
+        }
+      });
+    });
+
+    // =============================================
+    // MOBILE MENU TOGGLE
+    // =============================================
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const menuIcon = document.getElementById('menu-icon');
+    let menuOpen = false;
+
+    menuToggle.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      mobileMenu.classList.toggle('open', menuOpen);
+      // Swap icon
+      menuIcon.setAttribute('data-lucide', menuOpen ? 'x' : 'menu');
+      lucide.createIcons();
+    });
+
+    function closeMenu() {
+      menuOpen = false;
+      mobileMenu.classList.remove('open');
+      menuIcon.setAttribute('data-lucide', 'menu');
+      lucide.createIcons();
+    }
+
+    // =============================================
+    // INTERSECTION OBSERVER — Reveal animations
+    // =============================================
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // =============================================
+    // PROGRESS BAR ANIMATION (language bars)
+    // =============================================
+    const progressObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const fills = entry.target.querySelectorAll('.progress-fill');
+          fills.forEach(fill => {
+            const width = fill.getAttribute('data-width');
+            fill.style.transform = `scaleX(${parseInt(width)/100})`;
+            fill.classList.add('animate');
+          });
+          progressObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    document.querySelectorAll('#about').forEach(el => progressObserver.observe(el));
+
+    // =============================================
+    // PARTICLE CANVAS — Network topology animation
+    // =============================================
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animFrame;
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.offsetWidth;
+      canvas.height = canvas.parentElement.offsetHeight;
+    }
+
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * 0.35;
+        this.vy = (Math.random() - 0.5) * 0.35;
+        this.r = Math.random() * 1.5 + 0.5;
+        this.alpha = Math.random() * 0.5 + 0.1;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0,200,255,${this.alpha})`;
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = Math.floor((canvas.width * canvas.height) / 18000);
+      for (let i = 0; i < Math.min(count, 80); i++) {
+        particles.push(new Particle());
+      }
+    }
+
+    function drawConnections() {
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 140) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(0,200,255,${0.06 * (1 - dist / 140)})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => { p.update(); p.draw(); });
+      drawConnections();
+      animFrame = requestAnimationFrame(animateParticles);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initParticles();
+    });
+
+    resizeCanvas();
+    initParticles();
+    animateParticles();
+
+    // =============================================
+    // TYPING EFFECT — Hero title
+    // =============================================
+    const titles = [
+      'Cybersecurity Consultant',
+      'SOC Analyst',
+      'Infrastructure Security Engineer',
+      'Penetration Tester',
+      'SIEM Specialist',
+    ];
+    const typedEl = document.getElementById('typed-title');
+    let titleIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+
+    function typeTitle() {
+      const current = titles[titleIndex];
+      if (isDeleting) {
+        typedEl.textContent = current.substring(0, charIndex--);
+        if (charIndex < 0) {
+          isDeleting = false;
+          titleIndex = (titleIndex + 1) % titles.length;
+          setTimeout(typeTitle, 500);
+          return;
+        }
+        setTimeout(typeTitle, 40);
+      } else {
+        typedEl.textContent = current.substring(0, charIndex++);
+        if (charIndex > current.length) {
+          isDeleting = true;
+          setTimeout(typeTitle, 2200);
+          return;
+        }
+        setTimeout(typeTitle, 65);
+      }
+    }
+
+    setTimeout(typeTitle, 1200);
+
+    // =============================================
+    // FORM SUBMIT HANDLER (cosmetic)
+    // =============================================
+    function handleFormSubmit() {
+      const successEl = document.getElementById('form-success');
+      successEl.classList.remove('hidden');
+      setTimeout(() => successEl.classList.add('hidden'), 4000);
+    }
+
+    // =============================================
+    // INITIAL REVEAL ON LOAD
+    // =============================================
+    window.addEventListener('load', () => {
+      document.querySelectorAll('.reveal').forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight) {
+          el.classList.add('visible');
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
